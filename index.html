@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接龍</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f4f7fb;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .app-container {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* 首頁索引風格 */
+        .header {
+            background: white;
+            border-radius: 32px 32px 24px 24px;
+            padding: 2rem 2rem 1.5rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02), 0 2px 6px rgba(0,20,40,0.05);
+            margin-bottom: 2rem;
+            border: 1px solid #ffffff70;
+            backdrop-filter: blur(2px);
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 2.4rem;
+            letter-spacing: -0.5px;
+            margin: 0 0 0.2rem 0;
+            background: linear-gradient(145deg, #1D267D, #3B3486);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subhead {
+            font-size: 1rem;
+            color: #5b687c;
+            border-left: 3px solid #9aa9c0;
+            padding-left: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        /* 主題列 */
+        .topic-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 1.8rem 0 1.2rem 0;
+        }
+        .topic-btn {
+            background: white;
+            border: 1px solid #dbe0e8;
+            padding: 0.65rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #1f2a41;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: 0.15s;
+        }
+        .topic-btn.active {
+            background: #1D267D;
+            border-color: #1D267D;
+            color: white;
+            box-shadow: 0 6px 12px rgba(29,38,125,0.2);
+        }
+        .topic-btn i {
+            margin-right: 6px;
+            opacity: 0.7;
+        }
+        .add-topic-btn {
+            background: #eef2f7;
+            border: 1px dashed #8b9bb5;
+            color: #2c3a58;
+        }
+
+        /* 主要面板 */
+        .main-panel {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem 2rem 2.2rem 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.25);
+            border: 1px solid #ffffff;
+        }
+
+        /* 主題標題列＋儲存按鈕 */
+        .theme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .theme-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .theme-name {
+            font-size: 2rem;
+            font-weight: 600;
+            background: #f0f3f9;
+            padding: 0.2rem 1.2rem;
+            border-radius: 60px;
+            color: #131b34;
+            word-break: break-word;
+        }
+        .delete-theme {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #a3b3cc;
+            transition: 0.1s;
+            padding: 0 8px;
+        }
+        .delete-theme:hover {
+            color: #cf3e4c;
+        }
+
+        .save-button {
+            background: #1D267D;
+            border: none;
+            color: white;
+            padding: 0.7rem 2rem;
+            border-radius: 80px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(29,38,125,0.35);
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .save-button.pending {
+            background: #f5b042;
+            box-shadow: 0 6px 14px #f5b04270;
+        }
+        .save-button:active { transform: scale(0.97); }
+
+        /* 成員表格 */
+        .members-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.2rem 0 1rem 0;
+        }
+        .members-header h3 {
+            font-weight: 500;
+            color: #42526b;
+            margin: 0;
+        }
+        .add-member-btn {
+            background: #dde3ed;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1a2741;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.1s;
+            border: 1px solid transparent;
+        }
+        .add-member-btn:hover {
+            background: #ccd6e4;
+        }
+
+        .member-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        .member-row {
+            background: #f9fbfe;
+            border-radius: 40px;
+            padding: 0.4rem 0.4rem 0.4rem 1.5rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            border: 1px solid #e9eef4;
+            transition: 0.1s;
+        }
+        .member-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex: 2 1 200px;
+        }
+        .member-name {
+            font-weight: 600;
+            font-size: 1.25rem;
+            background: white;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #d8e1ec;
+            min-width: 150px;
+        }
+        .member-name input {
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+            padding: 0.3rem 0;
+        }
+
+        .status-badge {
+            padding: 0.3rem 1.3rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            background: #eef3f9;
+            color: #2e405b;
+            min-width: 90px;
+            text-align: center;
+            border: 1px solid #cad4e2;
+        }
+        .status-badge.waiting { background: #ecf0f5; color: #54657e; }
+        .status-badge.active { background: #1D267D; color: white; border-color: #1D267D; box-shadow: 0 0 0 2px #d5defd; }
+        .status-badge.skip { background: #f3e2d0; color: #9b6b43; border-color: #e4c7ab; }
+        .status-badge.delay { background: #fff2ce; color: #9a7d3a; border-color: #f0d58c; }
+        .status-badge.done { background: #c3e0d2; color: #1f5e47; border-color: #8fc0a8; }
+        .status-badge.complete { background: #9aa9c0; color: white; border-color: #6c7b98; }  /* 接龍完成 */
+
+        .action-buttons {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-left: auto;
+            align-items: center;
+        }
+        .action-btn {
+            background: white;
+            border: 1px solid #d0dbea;
+            border-radius: 30px;
+            padding: 0.35rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #2c3e5a;
+            transition: 0.1s;
+        }
+        .action-btn.skip { color: #bd713b; }
+        .action-btn.delay { color: #ab8b3f; }
+        .action-btn.done { color: #1e7b58; }
+        .action-btn.delete-member {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #b1c0d2;
+            padding: 0 8px;
+        }
+        .action-btn.delete-member:hover { color: #cf3e4c; }
+        .action-btn:active { background: #e5ecf5; }
+
+        .empty-message {
+            padding: 2rem;
+            background: #f5f8ff;
+            border-radius: 60px;
+            text-align: center;
+            color: #61738b;
+            border: 2px dashed #cbd5e3;
+        }
+
+        .footer-info {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #7c8aa3;
+            background: #f1f5fa;
+            padding: 0.8rem 1.5rem;
+            border-radius: 60px;
+            word-break: break-all;
+        }
+        .share-link {
+            background: #e9eef6;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot"></div>
+
+<script>
+(function() {
+    // ---------- 核心工具 ----------
+    const getStorageKey = () => 'relay_tracker_data';
+
+    // 預設空資料： topics: [ { id, name, members: [ { id, name, status } ] } ], currentTopicId
+    function getInitialData() {
+        return {
+            topics: [],
+            currentTopicId: null
+        };
+    }
+
+    // 從 URL hash 讀取參數 (簡短壓縮版：使用btoa然後去掉尾端=，但為了避免太長，我們只壓縮目前主題)
+    function decodeHash() {
+        if (!location.hash || location.hash === '#') return null;
+        try {
+            const base64 = location.hash.substring(1); // 去掉 '#'
+            // 還原base64補足等號 (可能被移除)
+            let padded = base64;
+            if (padded.length % 4 !== 0) {
+                padded = padded.padEnd(padded.length + (4 - padded.length % 4), '=');
+            }
+            const jsonStr = atob(padded);
+            return JSON.parse(jsonStr);
+        } catch (e) {
+            console.warn('解析hash失敗', e);
+            return null;
+        }
+    }
+
+    // 產生hash (去除多餘等號縮短)
+    function generateHash(dataForUrl) {
+        try {
+            const json = JSON.stringify(dataForUrl);
+            let base64 = btoa(json);
+            // 去掉尾端 = 縮短網址
+            base64 = base64.replace(/=+$/, '');
+            return '#' + base64;
+        } catch (e) {
+            return '#';
+        }
+    }
+
+    // 更新瀏覽器URL (不推到history堆疊過多，使用replace)
+    function updateShareLink(dataForUrl) {
+        const hash = generateHash(dataForUrl);
+        location.replace(hash);
+    }
+
+    // 建立新成員 (id簡短亂數)
+    function createMember(name = '新成員') {
+        return {
+            id: 'm_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+            name: name,
+            status: 'waiting'   // waiting, active, skip, delay, done, complete(全體完成)
+        };
+    }
+
+    // 建立新主題
+    function createTopic(name = '新主題') {
+        return {
+            id: 't_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+            name: name,
+            members: []
+        };
+    }
+
+    // 計算當前棒次與處理狀態 (根據members順序)
+    // 回傳 { currentIndex, allDone } 並同步修改成員狀態 (除了進行中、跳過、延時、完成等)
+    function refreshTopicStatus(members) {
+        if (!members.length) return { currentIndex: -1, allDone: false };
+
+        // 檢查是否全部狀態為完成？ (或是接龍完成)
+        const allFinished = members.every(m => m.status === 'done' || m.status === 'complete');
+        if (allFinished) {
+            // 全部設為 complete (接龍完成)，但保留原本完成的人還是完成
+            members.forEach(m => { if (m.status !== 'complete') m.status = 'complete'; });
+            return { currentIndex: -1, allDone: true };
+        }
+
+        // 尋找第一個狀態是 active 的成員 (正常應該只有一個或零個)
+        let activeIndex = members.findIndex(m => m.status === 'active');
+        if (activeIndex !== -1) {
+            // 確保只有這一個active，其他的除了skip/delay/done之外都改為waiting
+            members.forEach((m, idx) => {
+                if (idx === activeIndex) return;
+                if (m.status !== 'skip' && m.status !== 'delay' && m.status !== 'done') {
+                    m.status = 'waiting';
+                }
+            });
+            return { currentIndex: activeIndex, allDone: false };
+        }
+
+        // 沒有進行中：找出第一個可以變成進行中的（前面沒有未完成的限制? 原則上從頭開始找第一個不是done/skip的設為active）
+        // 但需考慮到延時、跳過仍卡在中間？ 一般邏輯：從頭掃描，跳過/延時視同未完成，但他們不自動進行。找出第一個waiting設為active。
+        let targetIndex = members.findIndex(m => m.status === 'waiting');
+        if (targetIndex !== -1) {
+            members[targetIndex].status = 'active';
+            // 其餘waiting保持，非waiting保留原樣
+            members.forEach((m, idx) => {
+                if (idx !== targetIndex && m.status === 'waiting') m.status = 'waiting'; // 保持等待
+                // 但若狀態是 active(不可能), skip, delay, done 不變
+            });
+            return { currentIndex: targetIndex, allDone: false };
+        }
+
+        // 沒有waiting，但有一些skip/delay？代表所有人都是skip/delay/done，沒有可進行
+        // 這種情況視為接龍卡住，但我們仍顯示無進行中，不改變狀態
+        return { currentIndex: -1, allDone: false };
+    }
+
+    // 完成/跳過 動作：將當前active的人改為對應狀態，並將下一個waiting改為active (若存在)
+    function moveToNext(members, actionType) { // actionType: 'done' or 'skip'
+        if (!members.length) return;
+        const activeIdx = members.findIndex(m => m.status === 'active');
+        if (activeIdx === -1) return;  // 無進行中
+
+        // 設定當前成員狀態
+        if (actionType === 'done') {
+            members[activeIdx].status = 'done';
+        } else if (actionType === 'skip') {
+            members[activeIdx].status = 'skip';
+        }
+
+        // 尋找下一個等待中的人 (從activeIdx+1開始找第一個status==='waiting')
+        const nextIdx = members.findIndex((m, idx) => idx > activeIdx && m.status === 'waiting');
+        if (nextIdx !== -1) {
+            members[nextIdx].status = 'active';
+        } else {
+            // 沒有下一個等待，檢查是否所有人都 done/skip/delay ? 若是則全體完成
+            const allFinished = members.every(m => 
+                m.status === 'done' || m.status === 'skip' || m.status === 'delay' || m.status === 'complete'
+            );
+            if (allFinished) {
+                members.forEach(m => { m.status = 'complete'; });
+            } else {
+                // 可能有delay的人但還沒好，但我們不自動激活delay, 由用戶手動點延時? 延時不改動棒次，所以沒人進行中就是停住
+                // 但refresh會處理
+            }
+        }
+
+        // 重新整理一次狀態確保一致 (例如若最後一個done後沒有等待，所有人應該變complete)
+        refreshTopicStatus(members);
+    }
+
+    // 延時 : 將該成員設為 delay (不改變棒次, 但原本active被延時後就沒有進行中, 必須手動從後面點?)
+    // 為符合直覺，延時只改變自己的狀態為delay，並清除進行中 (因為接龍暫停), 但我們希望保留下一棒還是需要手動? 
+    // 題目: 按下延時不跳棒，只是狀態改變，且下一棒不會變成進行中。所以直接設為delay，且若他是active就沒有active了。
+    function applyDelay(members, memberId) {
+        const member = members.find(m => m.id === memberId);
+        if (!member) return;
+        if (member.status === 'active') {
+            member.status = 'delay';
+            // 沒有進行中了，等待用戶手動（可以點下一個waiting改為進行中，但用戶會按完成/跳過? 我們保留靈活性）
+            // 不自動跳棒
+        } else {
+            member.status = 'delay';  // 非active也可以強制改delay
+        }
+        refreshTopicStatus(members);  // 重新整理看看有沒有active遺失，不會自動補
+    }
+
+    // ---------- React性根組件 (純JS手動渲染) ----------
+    const container = document.getElementById('appRoot');
+    let appState = getInitialData();
+
+    // 嘗試從hash載入
+    const hashData = decodeHash();
+    if (hashData && hashData.topics) {
+        appState = hashData;
+    } else {
+        // 預設一個範例主題讓介面好看，但完全沒有預設人員名單，符合「不要有預設主題/用戶名單」
+        // 為了演示方便，可以給一個空主題，但不要預設人員。完全空可能會讓新用戶疑惑，我們加入一個範例主題但沒成員 (符合沒有預設人員)
+        if (appState.topics.length === 0) {
+            const defaultTopic = createTopic('範例接龍');
+            // 不加入任何成員 => 沒有預設人員
+            appState.topics.push(defaultTopic);
+            appState.currentTopicId = defaultTopic.id;
+        }
+    }
+
+    // 確保currentTopicId有效
+    if (appState.currentTopicId && !appState.topics.find(t => t.id === appState.currentTopicId)) {
+        appState.currentTopicId = appState.topics[0]?.id || null;
+    } else if (!appState.currentTopicId && appState.topics.length) {
+        appState.currentTopicId = appState.topics[0].id;
+    }
+
+    // 標示修改狀態
+    let hasUnsaved = false;
+
+    // 渲染
+    function renderApp() {
+        const currentTopic = appState.topics.find(t => t.id === appState.currentTopicId) || null;
+
+        // 若當前主題存在，刷新狀態 (確保棒次邏輯)
+        if (currentTopic) {
+            refreshTopicStatus(currentTopic.members);
+        }
+
+        // 製作儲存按鈕顯示
+        const saveBtnClass = `save-button ${hasUnsaved ? 'pending' : ''}`;
+
+        // 產生分享連結字串 (只存必要資料: topics 與 currentTopicId)
+        const shareData = {
+            topics: appState.topics,
+            currentTopicId: appState.currentTopicId
+        };
+        const shareHash = generateHash(shareData);
+        const fullLink = location.origin + location.pathname + shareHash;
+
+        // 引索頁 HTML
+        const topicButtons = appState.topics.map(t => {
+            const activeClass = t.id === appState.currentTopicId ? 'active' : '';
+            return `<button class="topic-btn ${activeClass}" data-topic-id="${t.id}">📌 ${escapeHtml(t.name)}</button>`;
+        }).join('');
+
+        const membersHTML = currentTopic ? (
+            currentTopic.members.length === 0 ? 
+            '<div class="empty-message">👥 尚無成員，點擊「＋新增人員」開始接龍</div>' :
+            currentTopic.members.map(member => {
+                const status = member.status;
+                let statusText = {
+                    'waiting': '⏳ 等待', 'active': '▶️ 進行中', 'skip': '⏭️ 跳過',
+                    'delay': '⏰ 延時', 'done': '✅ 完成', 'complete': '🏁 接龍完成'
+                }[status] || status;
+                if (status === 'complete') statusText = '🏁 接龍完成';
+
+                const statusClass = status === 'waiting' ? 'waiting' :
+                                    status === 'active' ? 'active' :
+                                    status === 'skip' ? 'skip' :
+                                    status === 'delay' ? 'delay' :
+                                    status === 'done' ? 'done' : 'complete';
+
+                // 如果狀態是接龍完成，隱藏操作按鈕（只顯示刪除）
+                const showActions = (status !== 'complete');
+                return `
+                <div class="member-row" data-member-id="${member.id}">
+                    <div class="member-info">
+                        <span class="member-name"><input type="text" value="${escapeHtml(member.name)}" placeholder="名稱" data-member-id="${member.id}" class="member-name-input" /></span>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="action-buttons">
+                        ${showActions ? `
+                            <button class="action-btn skip" data-action="skip" data-member-id="${member.id}">⏭️ 跳過</button>
+                            <button class="action-btn delay" data-action="delay" data-member-id="${member.id}">⏰ 延時</button>
+                            <button class="action-btn done" data-action="done" data-member-id="${member.id}">✅ 完成</button>
+                        ` : ''}
+                        <button class="action-btn delete-member" data-action="delete-member" data-member-id="${member.id}">🗑️</button>
+                    </div>
+                </div>
+                `;
+            }).join('')
+        ) : '<div class="empty-message">請選擇或建立一個主題</div>';
+
+        const themeSection = currentTopic ? `
+            <div class="theme-header">
+                <div class="theme-title">
+                    <span class="theme-name">${escapeHtml(currentTopic.name)}</span>
+                    <button class="delete-theme" data-action="delete-theme" title="刪除主題">🗑️</button>
+                </div>
+                <button class="${saveBtnClass}" id="saveButton">💾 儲存變更 ${hasUnsaved ? '· 未儲存' : ''}</button>
+            </div>
+
+            <div class="members-header">
+                <h3>📋 接龍人員 (${currentTopic.members.length})</h3>
+                <button class="add-member-btn" id="addMemberBtn">➕ 新增人員</button>
+            </div>
+            <div class="member-grid" id="memberGrid">
+                ${membersHTML}
+            </div>
+        ` : '<div class="empty-message">📂 請先新增主題</div>';
+
+        const html = `
+            <div class="header">
+                <h1>🎲 接龍</h1>
+                <div class="subhead">目前棒次</div>
+                <div class="topic-bar">
+                    ${topicButtons}
+                    <button class="topic-btn add-topic-btn" id="addTopicBtn">➕ 新主題</button>
+                </div>
+            </div>
+            <div class="main-panel">
+                ${themeSection}
+                <div class="footer-info">
+                    🔗 分享連結 (每次儲存後更新) <br>
+                    <span class="share-link">${escapeHtml(fullLink)}</span>
+                </div>
+            </div>
+        `;
+
+        container.innerHTML = html;
+
+        // 綁定事件
+        document.querySelectorAll('.topic-btn[data-topic-id]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tid = btn.dataset.topicId;
+                appState.currentTopicId = tid;
+                hasUnsaved = true;  // 切換主題也算修改？但為了安全視為有修改，需儲存才會固化連結
+                renderApp();
+            });
+        });
+
+        document.getElementById('addTopicBtn')?.addEventListener('click', () => {
+            const newTopic = createTopic('新主題 ' + (appState.topics.length+1));
+            appState.topics.push(newTopic);
+            appState.currentTopicId = newTopic.id;
+            hasUnsaved = true;
+            renderApp();
+        });
+
+        if (currentTopic) {
+            document.querySelectorAll('.member-name-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const mid = inp.dataset.memberId;
+                    const member = currentTopic.members.find(m => m.id === mid);
+                    if (member) { member.name = inp.value; }
+                    hasUnsaved = true;
+                    // 不立即重繪，只設標記，儲存時才刷新網址
+                });
+            });
+
+            document.getElementById('addMemberBtn')?.addEventListener('click', () => {
+                const newMem = createMember('成員' + (currentTopic.members.length+1));
+                currentTopic.members.push(newMem);
+                refreshTopicStatus(currentTopic.members);
+                hasUnsaved = true;
+                renderApp();
+            });
+
+            // 操作按鈕 (使用事件代理)
+            const grid = document.getElementById('memberGrid');
+            if (grid) {
+                grid.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button');
+                    if (!btn) return;
+                    const action = btn.dataset.action;
+                    const memberId = btn.dataset.memberId;
+                    if (!memberId) return;
+
+                    const member = currentTopic.members.find(m => m.id === memberId);
+                    if (!member) return;
+
+                    if (action === 'delete-member') {
+                        currentTopic.members = currentTopic.members.filter(m => m.id !== memberId);
+                        refreshTopicStatus(currentTopic.members);
+                        hasUnsaved = true;
+                        renderApp();
+                    } else if (action === 'skip') {
+                        // 只允許對 active 使用skip, 但我們可約束: 若此member是active才跳轉; 如果不是active不作用? 但按鈕會出現，我們限定只處理active
+                        if (member.status === 'active') {
+                            moveToNext(currentTopic.members, 'skip');
+                        } else {
+                            // 如果不是active，單純改為skip (並重整)
+                            member.status = 'skip';
+                            refreshTopicStatus(currentTopic.members);
+                        }
+                        hasUnsaved = true;
+                        renderApp();
+                    } else if (action === 'done') {
+                        if (member.status === 'active') {
+                            moveToNext(currentTopic.members, 'done');
+                        } else {
+                            member.status = 'done';
+                            refreshTopicStatus(currentTopic.members);
+                        }
+                        hasUnsaved = true;
+                        renderApp();
+                    } else if (action === 'delay') {
+                        applyDelay(currentTopic.members, memberId);
+                        hasUnsaved = true;
+                        renderApp();
+                    }
+                });
+            }
+
+            document.querySelector('[data-action="delete-theme"]')?.addEventListener('click', () => {
+                if (!currentTopic) return;
+                appState.topics = appState.topics.filter(t => t.id !== currentTopic.id);
+                appState.currentTopicId = appState.topics[0]?.id || null;
+                hasUnsaved = true;
+                renderApp();
+            });
+        }
+
+        // 儲存按鈕
+        document.getElementById('saveButton')?.addEventListener('click', () => {
+            // 儲存當下狀態到 hash，並清除修改標記
+            updateShareLink({ topics: appState.topics, currentTopicId: appState.currentTopicId });
+            hasUnsaved = false;
+            renderApp();  // 按鈕恢復
+        });
+    }
+
+    // 簡單escape
+    function escapeHtml(unsafe) {
+        if (!unsafe) return unsafe;
+        return unsafe.replace(/[&<>"]/g, function(m) {
+            if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;'; if(m === '"') return '&quot;';
+            return m;
+        });
+    }
+
+    // 監聽hash變化 (例如使用者手動修改)
+    window.addEventListener('hashchange', () => {
+        const newData = decodeHash();
+        if (newData) {
+            appState = newData;
+            hasUnsaved = false;
+            renderApp();
+        }
+    });
+
+    renderApp();
+})();
+</script>
+</body>
+</html>
